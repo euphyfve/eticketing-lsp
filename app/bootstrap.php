@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 define('APP_ROOT', dirname(__DIR__));
 define('PUBLIC_ROOT', APP_ROOT . '/public');
+define('STORAGE_ROOT', APP_ROOT . '/storage');
 
 load_env_file(APP_ROOT . '/.env');
 
@@ -11,6 +12,7 @@ $config = require APP_ROOT . '/app/config.php';
 date_default_timezone_set($config['app']['timezone']);
 
 if (session_status() !== PHP_SESSION_ACTIVE) {
+    bootstrap_session_path();
     session_start();
 }
 
@@ -68,4 +70,31 @@ function normalize_env_value(string $value): string
     }
 
     return $value;
+}
+
+function bootstrap_session_path(): void
+{
+    $configuredPath = resolve_session_path(session_save_path());
+
+    if ($configuredPath !== '' && is_dir($configuredPath) && is_writable($configuredPath)) {
+        return;
+    }
+
+    $fallbackPath = STORAGE_ROOT . '/sessions';
+    if (!is_dir($fallbackPath) && !mkdir($fallbackPath, 0777, true) && !is_dir($fallbackPath)) {
+        return;
+    }
+
+    session_save_path($fallbackPath);
+}
+
+function resolve_session_path(string $value): string
+{
+    if ($value === '') {
+        return '';
+    }
+
+    $segments = explode(';', $value);
+
+    return trim((string) end($segments));
 }

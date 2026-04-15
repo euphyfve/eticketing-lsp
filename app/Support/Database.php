@@ -48,9 +48,10 @@ final class Database
             }
         }
 
-        throw new RuntimeException(
-            'Koneksi database untuk scope ' . $scope . ' gagal. ' . implode(' | ', $errors)
-        );
+        $message = 'Koneksi database untuk scope ' . $scope . ' gagal. ' . implode(' | ', $errors);
+        $hint = self::connectionHint($candidates);
+
+        throw new RuntimeException($hint === '' ? $message : $message . ' ' . $hint);
     }
 
     /**
@@ -137,5 +138,28 @@ final class Database
         }
 
         $statement->closeCursor();
+    }
+
+    /**
+     * @param array<int, array{username: string, password: string}> $candidates
+     */
+    private static function connectionHint(array $candidates): string
+    {
+        $usingPlaceholderPassword = false;
+
+        foreach ($candidates as $candidate) {
+            if (str_starts_with($candidate['password'], 'change_me_')) {
+                $usingPlaceholderPassword = true;
+                break;
+            }
+        }
+
+        $envMissing = !is_file(APP_ROOT . '/.env');
+
+        if (!$usingPlaceholderPassword && !$envMissing) {
+            return '';
+        }
+
+        return 'Periksa file `.env` dan pastikan kredensial database cocok dengan setup MySQL lokal Anda.';
     }
 }

@@ -11,3 +11,6 @@ Thumbs.db
 
 public/uploads/proofs/*
 !public/uploads/proofs/.gitkeep
+
+storage/sessions/*
+!storage/sessions/.gitkeep

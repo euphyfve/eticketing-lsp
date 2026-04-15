@@ -4,7 +4,13 @@ declare(strict_types=1);
 $env = static function (string $key, string $default = ''): string {
     $value = getenv($key);
 
-    return $value === false ? $default : $value;
+    if ($value === false) {
+        return $default;
+    }
+
+    $value = trim((string) $value);
+
+    return $value === '' ? $default : $value;
 };
 
 $gatewayCredentials = [
